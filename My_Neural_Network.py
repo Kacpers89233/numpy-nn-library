@@ -1,5 +1,3 @@
-import tensorflow as tf
-from tensorflow.keras import Sequential, layers,models,optimizers,initializers
 import numpy as np
 import matplotlib.pyplot as plt
 from keras.datasets import mnist
@@ -61,7 +59,7 @@ def en_code_onehot(X):
 #FUNCTIONS : Activation functions and derivatives of the loss_function
 #################################
 
-def backward_loss(function,x,y,epsilon = "optional"):
+def backward_loss(function,x,y,epsilon = 0.1):
     """
     Computes the derivative of the loss function with respect to the network output.
 
@@ -69,7 +67,7 @@ def backward_loss(function,x,y,epsilon = "optional"):
         function: Name of the loss function ("NLL", "MSE", "Hinge").
         x: The output of the neural network.
         y: The target labels.
-        epsilon: Optional threshold parameter for Hinge loss.
+        epsilon: Error margin ignored by the Hinge loss, default is 0.1.
 
     Returns:
         np.ndarray: dLoss/dOutput. For Cross Entropy ("NLL"), it returns dLoss/dZ
@@ -79,8 +77,8 @@ def backward_loss(function,x,y,epsilon = "optional"):
         #Categorical Cross Entropy/Binary Cross Entropy
         return x - y
     if(function == "MSE"):
-        #Mean Squared Error
-        return np.mean((x-y)**2)
+        #Mean Squared Error (averaging over the batch is done in Net.backward_pass)
+        return 2 * (x - y) / x.shape[0]
     if(function == "Hinge"):
         #Hinge Loss
         return np.where(abs(y - x) - epsilon > 0, -np.sign(y - x), 0.0)
@@ -137,6 +135,7 @@ ReLU = Function(forward_ReLU,backward_ReLU)
 sigmoid = Function(forward_sigmoid,backward_sigmoid)
 tanh = Function(forward_tanh,backward_tanh)
 softmax = Function(forward_softmax,None)
+linear = Function(forward_linear,backward_linear)
 
 def draw_accuracy(accuracy,epochs):
     """
@@ -355,7 +354,7 @@ class Dropout(Module):
         n = A.shape[0]
         m = A.shape[1]
         if training :
-            self.mask = np.random.choice([0, 1], size=(n, m), p=[0.2, 0.8])
+            self.mask = np.random.choice([0, 1], size=(n, m), p=[self.p, 1 - self.p])
             #We scale not to loose the total sum of information
             self.mask = self.mask/(1-self.p)
             A = A* self.mask
@@ -589,7 +588,7 @@ class Net:
             digit_counter[Y_val[i]] += 1
             if(Y_net[i] != Y_val[i]):
                 mistake += 1
-                mistake_matrix[Y_net[i]][Y_val[i]] += 1
+                mistake_matrix[Y_val[i]][Y_net[i]] += 1
                 digit_table[Y_val[i]] += 1
         self.accuracy_history.append(1-mistake/len(Y_val))
         if("accuracy" in self.metrics):
@@ -604,6 +603,7 @@ class Net:
         return metrics_dictionary
 
 def main():
+
     X_train,Y_train,X_val,Y_val = get_MNIST_data()
     print(Y_train.shape,Y_val.shape)
     X_micro = X_train[:,:60000]
@@ -617,5 +617,6 @@ def main():
     My_Net = Net(layers1,"NLL",metrics = ["per_class_accuracy","accuracy"],plot = True,lr_rate = 0.001)
     My_Net.train(X_micro,Y_micro,epoc = 10,X_val = X_val,Y_val = Y_val)
     print(My_Net.evaluate(X_val,Y_val))
+
 if __name__ == "__main__":
     main()
