@@ -1,11 +1,13 @@
 """
-Compares My_Neural_Network with Keras on MNIST (accuracy and training time).
+Compares neural_network with Keras on MNIST (accuracy and training time).
 
 Both networks start from identical weights and use the same loss (NLL), optimizer (Adam),
 learning rate, batch size and number of epochs. Only the training itself is timed.
 
-Full benchmark:  python benchmark.py
-Quick check:     python benchmark.py --epochs 1 --train-samples 6000
+Run from the main project folder (needs requirements-benchmark.txt):
+
+Full benchmark:  python -m benchmarks.benchmark
+Quick check:     python -m benchmarks.benchmark --epochs 1 --train-samples 6000
 """
 import argparse
 import os
@@ -18,8 +20,8 @@ import keras
 import numpy as np
 import tensorflow as tf
 
-from My_Neural_Network import (Activation, Batch_Norm, Linear, Net, ReLU,
-                               get_MNIST_data, softmax, tanh)
+from neural_network import (Activation, Batch_Norm, Linear, Net, ReLU,
+                            get_MNIST_data, softmax, tanh)
 
 #Name, sizes of the hidden layers, activation, whether to use Batch_Norm (before the activation)
 ARCHITECTURES = [
@@ -33,7 +35,7 @@ ACTIVATIONS = {"relu": ReLU, "tanh": tanh}
 
 
 def build_custom(hidden, activation, batch_norm, lr):
-    """Builds the network from My_Neural_Network."""
+    """Builds the network from neural_network."""
     modules = []
     n_in = 784
     for n_out in hidden:
@@ -104,14 +106,12 @@ def make_report(results, args):
               f"Keras {keras.__version__}, TensorFlow {tf.__version__}",
               f"- **Machine:** {platform.processor()}, {os.cpu_count()} logical cores, {platform.system()}",
               "- **Known differences:** the custom network computes in float64, Keras in float32. "
-              "Adam divides by sqrt(v + 1e-8) in the custom network and by sqrt(v) + 1e-7 in Keras. "
-              "Batch Normalization divides by sqrt(var) + 1e-3 in the custom network "
-              "and by sqrt(var + 1e-3) in Keras.", ""]
+              "Each network shuffles the training images on its own.", ""]
     return "\n".join(lines)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Compare My_Neural_Network with Keras on MNIST.")
+    parser = argparse.ArgumentParser(description="Compare neural_network with Keras on MNIST.")
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--lr", type=float, default=0.001)
