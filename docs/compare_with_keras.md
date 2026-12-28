@@ -2,20 +2,33 @@
 
 This benchmark trains the same five networks twice, once with `neural_network` (written from scratch in NumPy) and once with Keras (TensorFlow), and compares their accuracy and training time on MNIST.
 
+## Comparison of the custom network and Keras
+
+Both versions reach practically the same accuracy: about 92.6% without hidden layers and about 98% with them. The main difference is speed. Keras trains networks with hidden layers about 3 times faster, while the custom network is 4.5 times faster when there are no hidden layers.
+
 ## Results
 
 Mean ± standard deviation over 3 runs. Accuracy is measured on the 10,000 test images.
 
 | # | Architecture | Custom Acc. | Custom Time | Keras Acc. | Keras Time |
 |---|---|:---:|:---:|:---:|:---:|
-| 1 | No hidden layers (Single layer) | – | – | – | – |
-| 2 | 1 Hidden Layer (ReLU, 256 units) | – | – | – | – |
-| 3 | 1 Hidden Layer (Tanh, 256 units) | – | – | – | – |
-| 4 | 1 Hidden Layer + BatchNorm (256) | – | – | – | – |
-| 5 | 4 Hidden Layers (ReLU, 256 units) | – | – | – | – |
+| 1 | No hidden layers (Single layer) | 0.926 ± 0.001 | 4.1s ± 0.3s | 0.927 ± 0.000 | 18.4s ± 1.6s |
+| 2 | 1 Hidden Layer (ReLU, 256 units) | 0.980 ± 0.000 | 129.1s ± 5.6s | 0.979 ± 0.002 | 42.5s ± 4.6s |
+| 3 | 1 Hidden Layer (Tanh, 256 units) | 0.978 ± 0.002 | 127.0s ± 4.8s | 0.979 ± 0.001 | 40.2s ± 2.2s |
+| 4 | 1 Hidden Layer + BatchNorm (256) | 0.980 ± 0.001 | 125.6s ± 2.9s | 0.978 ± 0.001 | 42.1s ± 2.4s |
+| 5 | 4 Hidden Layers (ReLU, 256 units) | 0.980 ± 0.001 | 170.4s ± 4.5s | 0.978 ± 0.002 | 59.6s ± 3.0s |
 
-- **Versions:** –
-- **Machine:** –
+- **Settings:** 10 epochs, batch size 32, learning rate 0.001, 60000 training samples, repeats: 3
+- **Versions:** Python 3.13.17, NumPy 2.5.5, Keras 3.16.0, TensorFlow 2.22.1
+- **Machine:** Intel64 Family 6 Model 170 Stepping 4, GenuineIntel, 18 logical cores, Windows
+- **Known differences:** the custom network computes in float64, Keras in float32. Each network shuffles the training images on its own.
+
+A value of ± 0.000 means a standard deviation below 0.0005.
+
+- **Accuracy is practically the same.** The gap between the two networks is 0.001–0.002 in every row, which is 10–20 images out of 10,000. In networks 2–5, the custom network is slightly ahead in three cases and Keras in one. Only in network 4 is the gap larger than both ± values, and three runs are too few to call either version better.
+- **Keras is about 3 times faster with hidden layers:** from 2.9 times (network 5) to 3.2 times (network 3).
+- **The custom network is 4.5 times faster without hidden layers:** 4.1 s against 18.4 s. The most likely reason is that this network is so small that the fixed cost of every step in Keras outweighs the calculations themselves.
+- **More layers did not improve accuracy.** Network 5 has twice as many parameters as network 2 and takes 1.3–1.4 times longer to train, but both reach about 98%.
 
 ## Setup
 

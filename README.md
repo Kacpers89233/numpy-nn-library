@@ -1,6 +1,6 @@
-# My Neural Network
+# NumPy-nn-library
 
-A small neural network library written from scratch in Python and NumPy, with its own layers, backpropagation and Adam optimizer. It reaches **98.24%** accuracy on the MNIST test set after 20 epochs, and no deep learning framework is needed to run it.
+A neural network library written from scratch in Python and NumPy, with its own layers, backpropagation and Adam optimizer. It reaches **98.24%** accuracy on the MNIST test set after 20 epochs, and no deep learning framework is needed to run it.
 
 ## Example
 
@@ -36,7 +36,12 @@ The first run downloads MNIST (about 11 MB) into the `data` folder. The accuracy
 
 ## Comparison with Keras
 
-With the same initial weights and the same batches, the weights of this library and Keras differ by only about 0.00000002 on average after 10 training steps. Details: [Custom network vs. Keras](docs/compare_with_keras.md).
+Five networks were trained in this library and in Keras, 10 epochs each, 3 runs per network:
+
+- **Accuracy is practically the same:** about 98% with hidden layers and about 92.6% without them.
+- **Keras is about 3 times faster** with hidden layers. Without them, this library is 4.5 times faster.
+
+The calculations match too. With the same initial weights and the same batches, the weights of this library and Keras differ by only about 0.00000002 on average after 10 training steps. Details: [Custom network vs. Keras](docs/compare_with_keras.md).
 
 ## Features
 
@@ -84,7 +89,7 @@ The tests compare the gradients from backpropagation with gradients computed num
 python -m unittest tests.test_gradients
 ```
 
-The comparison with Keras also needs TensorFlow. The full benchmark takes over an hour:
+The comparison with Keras also needs TensorFlow. The full benchmark takes about 40 minutes:
 
 ```bash
 pip install -r requirements-benchmark.txt

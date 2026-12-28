@@ -2,7 +2,7 @@
 import numpy as np
 
 from .data import de_code_to_digit
-from .functions import backward_loss
+from .functions import LOSS_FUNCTIONS, backward_loss
 from .layers import Batch_Norm, Linear
 from .optimizer import Adam
 from .plots import draw_accuracy
@@ -24,6 +24,8 @@ class Net:
             optimizer: The optimization algorithm used (e.g., Adam).
             net_output: The final output of the entire network.
         """
+        if loss_function not in LOSS_FUNCTIONS:
+            raise ValueError(f"Unknown loss function: {loss_function!r}. Available: {', '.join(LOSS_FUNCTIONS)}")
         self.modules = list_of_modules
         self.loss_function = loss_function
         self.L = len(list_of_modules)
@@ -90,8 +92,8 @@ class Net:
         Args:
             Y: The ground-truth labels for the input samples.
         """
-        #We count dLoss/dNet_output
-        grad = backward_loss(self.loss_function,self.net_output,Y)/self.k
+        #We count dLoss/dNet_output, averaged over the batch (the last batch can be smaller than the others)
+        grad = backward_loss(self.loss_function,self.net_output,Y)/Y.shape[1]
         for i in range(self.L-1,-1,-1):
             if(i == self.L-1 and self.loss_function =="NLL"):
                 #When our function is NLL we don't count dLoss/dA, because of mathematical simplicity
@@ -120,7 +122,8 @@ class Net:
         """
         data_size = X.shape[1]
         k = data_size if k == None else k
-        self.k = k
+        #The plot shows only the current training
+        self.accuracy_history = []
         for e in range(epoc):
             #We shuffle the data randomly after each epoc
             permutation = np.random.permutation(data_size)

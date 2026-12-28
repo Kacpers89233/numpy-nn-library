@@ -1,6 +1,8 @@
 """Activation functions and derivatives of the loss functions."""
 import numpy as np
 
+LOSS_FUNCTIONS = ("NLL", "MSE", "Hinge")
+
 def backward_loss(function,x,y,epsilon = 0.1):
     """
     Computes the derivative of the loss function with respect to the network output.

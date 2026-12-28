@@ -27,7 +27,6 @@ class TestGradients(unittest.TestCase):
         Y = np.eye(N_OUTPUTS)[:, np.random.randint(N_OUTPUTS, size=BATCH)]
         net = Net([Linear(N_FEATURES, 5)] + hidden_modules + [Linear(5, N_OUTPUTS), Activation(last_activation)],
                   loss, metrics=[], plot=False, lr_rate=0.001)
-        net.k = BATCH
         net.optimizer.step = lambda: None  #Only the gradients are needed, without updating the weights
         net.forward_pass(X)
         net.backward_pass(Y)
